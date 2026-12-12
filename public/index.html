@@ -1,389 +1,1249 @@
 <!DOCTYPE html>
-<html lang="ar" dir="ltr">
+<html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pinterest x Instagram Hybrid</title>
-    <script>
-        window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
-    </script>
-    <script defer src="/_vercel/insights/script.js"></script>
+    <title>إلهام الطلاب | فضاء الدروس والأفكار</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- FontAwesome for Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Google Fonts (Cairo for Arabic) -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     
     <style>
         body {
-            font-family: 'Roboto', sans-serif;
-            background-color: #fafafa; /* Instagram background */
+            font-family: 'Cairo', sans-serif;
+            background-color: #ffffff;
         }
         /* Hide scrollbar */
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-        /* Masonry Grid (Pinterest Style) */
+        /* Pinterest Masonry Grid */
         .masonry-grid {
             column-count: 2;
             column-gap: 16px;
         }
-        @media (min-width: 768px) { .masonry-grid { column-count: 3; } }
+        @media (min-width: 640px) { .masonry-grid { column-count: 3; } }
         @media (min-width: 1024px) { .masonry-grid { column-count: 4; } }
-        
-        .break-inside-avoid { break-inside: avoid; }
+        @media (min-width: 1280px) { .masonry-grid { column-count: 5; } }
 
-        /* Story Circle Gradient (Instagram Style) */
+        .masonry-item {
+            break-inside: avoid;
+            margin-bottom: 16px;
+        }
+
+        /* Story Circle Gradient */
         .story-gradient {
-            background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
-            padding: 2px;
+            background: linear-gradient(45deg, #e60023 0%, #ff4d4d 50%, #ff9900 100%);
+            padding: 2.5px;
         }
 
         /* Dropdown Simple Style */
         .dropdown-menu {
             display: none;
             position: absolute;
-            right: 0;
+            left: 0;
             top: 100%;
             background: white;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.12);
+            border: 1px solid #f1f5f9;
+            border-radius: 16px;
             z-index: 100;
-            min-width: 150px;
+            min-width: 160px;
             padding: 8px 0;
         }
         .dropdown-menu.active { display: block; }
 
-        /* Instagram Post Style */
-        .insta-card {
-            background: white;
-            border: 1px solid #dbdbdb;
-            border-radius: 8px;
-            margin-bottom: 24px;
+        /* Pinterest Pin Hover Overlay */
+        .pin-card-media:hover .pin-overlay {
+            opacity: 1;
+        }
+        .pin-card-media:hover img {
+            filter: brightness(0.85);
+        }
+
+        /* Custom Toast Notification */
+        #toast {
+            transition: opacity 0.3s ease, transform 0.3s ease;
         }
     </style>
 </head>
-<body class="text-gray-900" onclick="hideAllDropdowns()">
+<body class="text-slate-900 pb-20 md:pb-8" onclick="hideAllDropdowns()">
 
-    <!-- Side Navigation (Pinterest Style) -->
-    <aside class="w-20 fixed h-full flex flex-col items-center py-6 bg-white z-50 border-r border-gray-200">
-        <div class="mb-8 cursor-pointer hover:bg-gray-100 p-3 rounded-full transition" onclick="closeBoard()">
-            <i class="fa-brands fa-pinterest text-red-600 text-3xl"></i>
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-20 md:bottom-6 left-6 bg-slate-900 text-white px-5 py-3 rounded-full shadow-xl z-[100] opacity-0 pointer-events-none flex items-center gap-3 text-sm font-bold">
+        <i class="fa-solid fa-circle-check text-[#e60023]"></i>
+        <span id="toast-msg">تمت العملية بنجاح</span>
+    </div>
+
+    <!-- Side Navigation (Pinterest Slim Sidebar - Desktop) -->
+    <aside class="hidden md:flex w-20 fixed right-0 top-0 h-full flex-col items-center py-5 bg-white z-50 border-l border-slate-100">
+        <div class="mb-6 cursor-pointer hover:bg-slate-100 p-3 rounded-full transition text-[#e60023]" onclick="switchTab('explore')" title="الرئيسية - استكشف الدروس">
+            <i class="fa-brands fa-pinterest text-3xl"></i>
         </div>
-        <nav class="flex flex-col gap-8 w-full items-center">
-            <a href="#" onclick="closeBoard()" class="p-3 rounded-full hover:bg-gray-100 transition text-gray-900"><i class="fa-solid fa-house text-xl"></i></a>
-            <a href="#" class="p-3 rounded-full hover:bg-gray-100 transition text-gray-500"><i class="fa-solid fa-magnifying-glass text-xl"></i></a>
-            <a href="#" onclick="openCreateBoardModal()" class="p-3 rounded-full hover:bg-gray-100 transition text-gray-500"><i class="fa-solid fa-plus text-xl"></i></a>
-            <a href="#" class="p-3 rounded-full hover:bg-gray-100 transition text-gray-500"><i class="fa-solid fa-play text-xl"></i></a> <!-- Reels icon -->
-            <a href="#" class="p-3 rounded-full hover:bg-gray-100 transition text-gray-500"><i class="fa-solid fa-heart text-xl"></i></a>
+        <nav class="flex flex-col gap-4 w-full items-center">
+            <button onclick="switchTab('explore')" id="nav-explore" class="w-12 h-12 rounded-full bg-slate-900 text-white flex items-center justify-center transition shadow-sm" title="الخلاصة الرئيسية (Pins)">
+                <i class="fa-solid fa-house text-lg"></i>
+            </button>
+            <button onclick="switchTab('home')" id="nav-home" class="w-12 h-12 rounded-full hover:bg-slate-100 text-slate-700 flex items-center justify-center transition" title="المجلدات واللوحات (Boards)">
+                <i class="fa-solid fa-layer-group text-lg"></i>
+            </button>
+            <button onclick="openCreatePinGlobalModal()" class="w-12 h-12 rounded-full hover:bg-slate-100 text-slate-700 flex items-center justify-center transition" title="نشر درس أو فكرة جديدة (Create Pin)">
+                <i class="fa-solid fa-square-plus text-xl"></i>
+            </button>
+            <button onclick="switchTab('saved')" id="nav-saved" class="w-12 h-12 rounded-full hover:bg-slate-100 text-slate-700 flex items-center justify-center transition" title="المحفوظات (Saved)">
+                <i class="fa-solid fa-bookmark text-lg"></i>
+            </button>
         </nav>
     </aside>
 
+    <!-- Bottom Navigation (Mobile) -->
+    <nav class="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-slate-100 z-50 flex justify-around items-center py-2 px-4">
+        <button onclick="switchTab('explore')" class="p-2 text-slate-900 flex flex-col items-center">
+            <i class="fa-solid fa-house text-lg"></i>
+            <span class="text-[10px] mt-1 font-bold">الرئيسية</span>
+        </button>
+        <button onclick="switchTab('home')" class="p-2 text-slate-500 flex flex-col items-center">
+            <i class="fa-solid fa-layer-group text-lg"></i>
+            <span class="text-[10px] mt-1 font-bold">اللوحات</span>
+        </button>
+        <button onclick="openCreatePinGlobalModal()" class="p-2 text-slate-500 flex flex-col items-center">
+            <i class="fa-solid fa-plus text-xl text-[#e60023]"></i>
+            <span class="text-[10px] mt-1 font-bold">نشر</span>
+        </button>
+        <button onclick="switchTab('saved')" class="p-2 text-slate-500 flex flex-col items-center">
+            <i class="fa-solid fa-bookmark text-lg"></i>
+            <span class="text-[10px] mt-1 font-bold">المحفوظات</span>
+        </button>
+    </nav>
+
     <!-- Main Content Area -->
-    <main class="flex-1 ml-20 relative">
+    <main class="flex-1 md:mr-20 relative min-h-screen">
         
-        <!-- Top Header -->
-        <header class="sticky top-0 bg-white z-40 py-3 px-6 flex items-center justify-between border-b border-gray-200">
-            <div class="text-2xl font-bold tracking-tighter italic">Instagram</div> <!-- Instagram Logo Text Style -->
-            <div class="flex-1 max-w-xl mx-auto px-4 hidden md:block">
+        <!-- Top Header (Pinterest Pill Search Bar Style) -->
+        <header class="sticky top-0 bg-white/95 backdrop-blur-md z-40 py-3 px-4 md:px-6 flex items-center gap-3">
+            <!-- Mobile Logo -->
+            <div class="md:hidden text-[#e60023] text-2xl cursor-pointer" onclick="switchTab('explore')">
+                <i class="fa-brands fa-pinterest"></i>
+            </div>
+
+            <!-- Navigation Pills (Desktop) -->
+            <div class="hidden lg:flex items-center gap-1">
+                <button onclick="switchTab('explore')" id="top-btn-explore" class="px-4 py-2.5 rounded-full bg-slate-900 text-white text-sm font-bold transition">الرئيسية</button>
+                <button onclick="switchTab('home')" id="top-btn-home" class="px-4 py-2.5 rounded-full hover:bg-slate-100 text-slate-800 text-sm font-bold transition">اللوحات الدراسية</button>
+                <button onclick="openCreatePinGlobalModal()" class="px-4 py-2.5 rounded-full hover:bg-slate-100 text-slate-800 text-sm font-bold transition">إنشاء +</button>
+            </div>
+
+            <!-- Pinterest Search Pill -->
+            <div class="flex-1">
                 <div class="relative w-full">
-                    <input type="text" class="w-full bg-gray-100 rounded-lg py-2 pl-10 pr-4 focus:outline-none" placeholder="Search">
-                    <i class="fa-solid fa-magnifying-glass absolute left-3 top-3 text-gray-400 text-sm"></i>
+                    <input type="text" id="search-input" onkeyup="handleSearch()" class="w-full bg-[#efefef] hover:bg-[#e2e2e2] focus:bg-white rounded-full py-3 pr-11 pl-4 text-sm font-medium focus:outline-none focus:ring-4 focus:ring-blue-100 transition" placeholder="ابحث عن دروس، ملخصات، عروض تقديمية، أو أفكار مشاريع...">
+                    <i class="fa-solid fa-magnifying-glass absolute right-4 top-3.5 text-slate-500 text-base"></i>
                 </div>
             </div>
-            <div class="flex items-center gap-4">
-                <i onclick="openCreateStoryModal()" class="fa-regular fa-square-plus text-2xl cursor-pointer hover:text-gray-600 transition"></i>
-                <i class="fa-regular fa-paper-plane text-2xl cursor-pointer"></i>
+
+            <!-- Quick Action Buttons -->
+            <div class="flex items-center gap-2">
+                <button onclick="openCreateStoryModal()" class="w-10 h-10 rounded-full hover:bg-slate-100 text-slate-700 flex items-center justify-center transition relative" title="ومضات وتنبيهات الطلبة">
+                    <i class="fa-solid fa-bell text-lg"></i>
+                    <span class="w-2 h-2 rounded-full bg-[#e60023] absolute top-2 right-2.5"></span>
+                </button>
+                <button onclick="openCreateBoardModal()" class="hidden sm:flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 px-4 py-2.5 rounded-full text-xs font-bold transition">
+                    <i class="fa-solid fa-folder-plus"></i>
+                    <span>لوحة جديدة</span>
+                </button>
             </div>
         </header>
 
-        <!-- ================= HOME VIEW (Pinterest Grid with Instagram Stories) ================= -->
-        <div id="home-view" class="block">
-            
-            <!-- Stories Bar (Instagram Style) -->
-            <section id="stories-container" class="flex gap-4 p-6 overflow-x-auto no-scrollbar bg-white border-b border-gray-200 mb-6">
-                <!-- User Story (Always first) -->
-                <div class="flex flex-col items-center gap-1 min-w-[80px]">
-                    <div class="w-16 h-16 rounded-full story-gradient p-[2px] cursor-pointer" onclick="openCreateStoryModal()">
-                        <div class="bg-white p-[2px] rounded-full w-full h-full relative">
-                            <img src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100" class="rounded-full w-full h-full object-cover">
-                            <div class="absolute bottom-0 right-0 bg-blue-500 text-white rounded-full w-5 h-5 flex items-center justify-center border-2 border-white text-[10px]">
-                                <i class="fa-solid fa-plus"></i>
-                            </div>
-                        </div>
-                    </div>
-                    <span class="text-xs">Your Story</span>
-                </div>
-                <!-- Dynamic Stories will be injected here -->
-            </section>
+        <!-- Category Pills Bar (Pinterest Topics) -->
+        <section class="px-4 md:px-6 py-2 bg-white sticky top-[68px] z-30">
+            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="category-filters">
+                <button onclick="filterCategory('all')" class="cat-btn active bg-slate-900 text-white px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap transition">الكل</button>
+                <button onclick="filterCategory('دروس وملخصات')" class="cat-btn bg-slate-100 hover:bg-slate-200 text-slate-800 px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap transition">📚 دروس وملخصات</button>
+                <button onclick="filterCategory('عروض تقديمية')" class="cat-btn bg-slate-100 hover:bg-slate-200 text-slate-800 px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap transition">📊 عروض تقديمية</button>
+                <button onclick="filterCategory('أفكار ومشاريع')" class="cat-btn bg-slate-100 hover:bg-slate-200 text-slate-800 px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap transition">💡 أفكار ومشاريع</button>
+                <button onclick="filterCategory('برمجة وتقنية')" class="cat-btn bg-slate-100 hover:bg-slate-200 text-slate-800 px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap transition">💻 برمجة وتقنية</button>
+                <button onclick="filterCategory('تصميم وإبداع')" class="cat-btn bg-slate-100 hover:bg-slate-200 text-slate-800 px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap transition">🎨 تصميم وإبداع</button>
+            </div>
+        </section>
 
-            <!-- Boards Grid (Pinterest Style) -->
-            <section class="px-4 md:px-8 pb-20 max-w-7xl mx-auto">
-                <div id="boards-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-                    <!-- Boards injected here -->
-                </div>
-            </section>
+        <!-- ================= MAIN PINTEREST FEED VIEW (Masonry Pins) ================= -->
+        <div id="feed-view" class="block px-4 md:px-6 pt-3">
+            <!-- Quick Student Tips Bar (Compact Pills) -->
+            <div id="stories-container" class="flex items-center gap-3 overflow-x-auto no-scrollbar pb-4 mb-2">
+                <button onclick="openCreateStoryModal()" class="flex items-center gap-2 bg-rose-50 hover:bg-rose-100 text-[#e60023] px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap transition shrink-0">
+                    <i class="fa-solid fa-plus"></i>
+                    <span>ومضة سريعة</span>
+                </button>
+                <!-- Dynamic Stories injected here -->
+            </div>
+
+            <!-- Masonry Container -->
+            <div id="global-feed-container" class="masonry-grid">
+                <!-- Pinterest Pins injected here -->
+            </div>
         </div>
 
-        <!-- ================= SINGLE BOARD VIEW (Instagram Feed Style) ================= -->
-        <div id="board-view" class="hidden max-w-2xl mx-auto pt-8 pb-20">
-            <div class="flex items-center justify-between mb-8 px-4">
-                <button onclick="closeBoard()" class="text-2xl"><i class="fa-solid fa-arrow-left"></i></button>
-                <h1 id="board-title" class="text-xl font-bold">Board Name</h1>
-                <div class="flex items-center gap-4">
-                    <button onclick="openCreatePinModal()" class="text-2xl hover:text-blue-500 transition"><i class="fa-solid fa-circle-plus"></i></button>
+        <!-- ================= BOARDS VIEW (Pinterest Profile Boards Grid) ================= -->
+        <div id="home-view" class="hidden px-4 md:px-6 pt-4 max-w-7xl mx-auto">
+            <div class="flex items-center justify-between mb-6">
+                <div>
+                    <h1 class="text-2xl font-extrabold text-slate-900">اللوحات والمجلدات الدراسية</h1>
+                    <p class="text-xs text-slate-500 mt-1">تنظيم الدروس والعروض حسب التخصص والمادة</p>
+                </div>
+                <div class="flex items-center gap-3">
+                    <span id="boards-count" class="text-xs font-bold text-slate-600 bg-slate-100 px-3 py-1.5 rounded-full">0 لوحات</span>
+                    <button onclick="openCreateBoardModal()" class="bg-[#e60023] hover:bg-[#ad081b] text-white px-4 py-2.5 rounded-full text-xs font-bold transition shadow-sm">
+                        + إنشاء لوحة
+                    </button>
+                </div>
+            </div>
+            <div id="boards-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+                <!-- Pinterest Collage Boards injected here -->
+            </div>
+        </div>
+
+        <!-- ================= SINGLE BOARD VIEW (Pinterest Board Masonry) ================= -->
+        <div id="board-view" class="hidden px-4 md:px-6 pt-4">
+            <!-- Board Header (Centered Pinterest Style) -->
+            <div class="max-w-3xl mx-auto text-center mb-8 relative">
+                <button onclick="closeBoard()" class="absolute right-0 top-1 w-10 h-10 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-800 transition" title="عودة">
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+
+                <div class="inline-block bg-slate-100 text-slate-700 text-xs font-bold px-3 py-1 rounded-full mb-2" id="board-category-badge">تصنيف</div>
+                <h1 id="board-title" class="text-3xl font-extrabold text-slate-900">اسم اللوحة</h1>
+                <p id="board-desc-display" class="text-sm text-slate-500 mt-2 max-w-lg mx-auto">وصف اللوحة الدراسية</p>
+
+                <div class="flex items-center justify-center gap-3 mt-5">
+                    <button onclick="openCreatePinModal()" class="bg-[#e60023] hover:bg-[#ad081b] text-white px-5 py-2.5 rounded-full text-xs font-bold flex items-center gap-2 shadow-sm transition">
+                        <i class="fa-solid fa-plus"></i>
+                        <span>إضافة Pin (درس / فكرة)</span>
+                    </button>
                     <div class="relative">
-                        <button onclick="showDropdown(event, 'board-options-dropdown')"><i class="fa-solid fa-ellipsis"></i></button>
+                        <button onclick="showDropdown(event, 'board-options-dropdown')" class="w-10 h-10 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-700 transition">
+                            <i class="fa-solid fa-ellipsis"></i>
+                        </button>
                         <div id="board-options-dropdown" class="dropdown-menu">
-                            <button onclick="deleteCurrentBoard()" class="w-full text-left px-4 py-2 hover:bg-gray-100 text-red-600 font-semibold">Delete board</button>
+                            <button onclick="deleteCurrentBoard()" class="w-full text-right px-4 py-2.5 hover:bg-red-50 text-red-600 font-bold text-xs flex items-center gap-2">
+                                <i class="fa-solid fa-trash"></i> حذف اللوحة بالكامل
+                            </button>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <!-- Feed Container -->
-            <div id="pins-container" class="flex flex-col gap-6">
-                <!-- Instagram-style cards will be injected here -->
+            <!-- Board Masonry Container -->
+            <div id="pins-container" class="masonry-grid">
+                <!-- Pins injected here -->
             </div>
         </div>
 
     </main>
 
-    <!-- Create Board Modal -->
-    <div id="create-board-modal" class="fixed inset-0 bg-black bg-opacity-60 z-[60] hidden flex items-center justify-center p-4">
-        <div class="bg-white rounded-xl w-full max-w-md p-6 shadow-2xl relative">
-            <h2 class="text-xl font-bold mb-4 text-center">New Board</h2>
-            <input type="text" id="new-board-name" class="w-full bg-gray-100 rounded-lg p-3 mb-4 outline-none border border-gray-200" placeholder="Board Title">
-            <button onclick="saveNewBoard()" class="w-full bg-blue-500 text-white font-bold py-2 rounded-lg hover:bg-blue-600 transition">Create</button>
-            <button onclick="closeCreateBoardModal()" class="w-full mt-2 text-sm text-gray-500">Cancel</button>
+    <!-- ================= MODALS ================= -->
+
+    <!-- Pinterest Pin Detail Modal (Popup when clicking any card) -->
+    <div id="pin-detail-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[80] hidden flex items-center justify-center p-3 md:p-6 overflow-y-auto" onclick="closePinDetailModal()">
+        <div class="bg-white rounded-[32px] w-full max-w-4xl shadow-2xl overflow-hidden flex flex-col md:flex-row max-h-[90vh]" onclick="event.stopPropagation()">
+            <!-- Left/Top Media Area -->
+            <div id="detail-media-box" class="md:w-1/2 bg-slate-100 flex items-center justify-center overflow-hidden relative min-h-[240px]">
+                <img id="detail-img" src="" class="w-full h-full object-cover">
+            </div>
+
+            <!-- Right/Bottom Content & Discussion Area -->
+            <div class="md:w-1/2 p-6 md:p-8 flex flex-col justify-between overflow-y-auto">
+                <div>
+                    <!-- Top Action Bar -->
+                    <div class="flex items-center justify-between mb-6">
+                        <div class="flex items-center gap-2">
+                            <button onclick="closePinDetailModal()" class="w-10 h-10 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-700 transition">
+                                <i class="fa-solid fa-xmark text-lg"></i>
+                            </button>
+                            <button id="detail-share-btn" class="w-10 h-10 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-700 transition" title="نسخ الرابط">
+                                <i class="fa-solid fa-arrow-up-from-bracket"></i>
+                            </button>
+                            <button id="detail-like-btn" class="px-3 py-2 rounded-full hover:bg-slate-100 flex items-center gap-1.5 text-sm font-bold text-slate-700 transition">
+                                <i class="fa-regular fa-heart"></i> <span id="detail-likes-count">0</span>
+                            </button>
+                        </div>
+
+                        <button id="detail-save-btn" class="bg-[#e60023] hover:bg-[#ad081b] text-white px-5 py-2.5 rounded-full text-sm font-bold transition shadow-sm">
+                            حفظ
+                        </button>
+                    </div>
+
+                    <!-- Resource Link if available -->
+                    <div id="detail-resource-wrapper" class="mb-4 hidden">
+                        <a id="detail-resource-link" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-900 px-4 py-2 rounded-full text-xs font-bold transition">
+                            <i class="fa-solid fa-link text-[#e60023]"></i>
+                            <span>فتح رابط الدرس / العرض التقديمي</span>
+                            <i class="fa-solid fa-arrow-up-left-from-square text-[10px]"></i>
+                        </a>
+                    </div>
+
+                    <!-- Title & Description -->
+                    <span id="detail-type-badge" class="inline-block text-[11px] font-bold px-2.5 py-1 rounded-full bg-rose-50 text-[#e60023] mb-2">نوع المشاركة</span>
+                    <h2 id="detail-title" class="text-2xl font-extrabold text-slate-900 leading-snug mb-3">عنوان الدرس</h2>
+                    <p id="detail-desc" class="text-sm text-slate-600 leading-relaxed whitespace-pre-line mb-6">التفاصيل...</p>
+
+                    <!-- Author Info -->
+                    <div class="flex items-center justify-between py-3 border-y border-slate-100 mb-5">
+                        <div class="flex items-center gap-3">
+                            <img id="detail-avatar" src="" class="w-10 h-10 rounded-full object-cover">
+                            <div>
+                                <p id="detail-user" class="text-sm font-bold text-slate-900">اسم المتدرب</p>
+                                <p id="detail-board-name" class="text-xs text-slate-500 cursor-pointer hover:underline">في لوحة: ...</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Comments Section -->
+                    <div>
+                        <h4 class="text-sm font-extrabold text-slate-900 mb-3">التعليقات والنقاش (<span id="detail-comments-count">0</span>)</h4>
+                        <div id="detail-comments-list" class="space-y-2.5 max-h-40 overflow-y-auto mb-4 pr-1">
+                            <!-- Comments injected here -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Add Comment Input -->
+                <div class="pt-3 border-t border-slate-100 flex items-center gap-2">
+                    <input type="text" id="detail-comment-input" class="flex-1 bg-slate-100 rounded-full px-4 py-2.5 text-xs font-medium outline-none focus:bg-white focus:ring-2 focus:ring-slate-300 transition" placeholder="أضف تعليقاً أو سؤالاً...">
+                    <button id="detail-comment-submit" class="w-9 h-9 rounded-full bg-[#e60023] hover:bg-[#ad081b] text-white flex items-center justify-center transition shrink-0">
+                        <i class="fa-solid fa-paper-plane text-xs"></i>
+                    </button>
+                </div>
+            </div>
         </div>
     </div>
 
-    <!-- Create Story Modal -->
-    <div id="create-story-modal" class="fixed inset-0 bg-black bg-opacity-60 z-[60] hidden flex items-center justify-center p-4">
-        <div class="bg-white rounded-xl w-full max-w-md p-6 shadow-2xl relative">
-            <h2 class="text-xl font-bold mb-4 text-center">Add Story</h2>
-            <input type="text" id="new-story-img" class="w-full bg-gray-100 rounded-lg p-3 mb-4 outline-none border border-gray-200" placeholder="Story Image URL">
-            <input type="text" id="new-story-user" class="w-full bg-gray-100 rounded-lg p-3 mb-4 outline-none border border-gray-200" placeholder="Username">
-            <button onclick="saveNewStory()" class="w-full bg-gradient-to-tr from-yellow-400 to-purple-600 text-white font-bold py-2 rounded-lg transition">Post Story</button>
-            <button onclick="closeCreateStoryModal()" class="w-full mt-2 text-sm text-gray-500">Cancel</button>
+    <!-- 1. Create Board Modal -->
+    <div id="create-board-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[60] hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl w-full max-w-md p-6 shadow-2xl relative">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-lg font-extrabold text-slate-900">إنشاء لوحة (مجلد دراسي)</h2>
+                <button onclick="closeCreateBoardModal()" class="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-500"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            
+            <div class="space-y-3">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">اسم اللوحة *</label>
+                    <input type="text" id="new-board-name" class="w-full bg-slate-100 rounded-2xl p-3 text-sm outline-none focus:bg-white focus:ring-2 focus:ring-[#e60023]" placeholder="مثال: ملخصات البرمجة بلغة بايثون">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">التصنيف *</label>
+                    <select id="new-board-category" class="w-full bg-slate-100 rounded-2xl p-3 text-sm outline-none focus:bg-white focus:ring-2 focus:ring-[#e60023]">
+                        <option value="دروس وملخصات">📚 دروس وملخصات</option>
+                        <option value="عروض تقديمية">📊 عروض تقديمية</option>
+                        <option value="أفكار ومشاريع">💡 أفكار ومشاريع</option>
+                        <option value="برمجة وتقنية">💻 برمجة وتقنية</option>
+                        <option value="تصميم وإبداع">🎨 تصميم وإبداع</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">وصف مختصر</label>
+                    <input type="text" id="new-board-desc" class="w-full bg-slate-100 rounded-2xl p-3 text-sm outline-none focus:bg-white focus:ring-2 focus:ring-[#e60023]" placeholder="ماذا تضم هذه اللوحة؟">
+                </div>
+            </div>
+
+            <div class="mt-6 flex gap-2">
+                <button onclick="saveNewBoard()" class="flex-1 bg-[#e60023] text-white font-bold py-3 rounded-full hover:bg-[#ad081b] transition text-sm">إنشاء</button>
+                <button onclick="closeCreateBoardModal()" class="px-5 py-3 bg-slate-100 text-slate-700 font-bold rounded-full hover:bg-slate-200 transition text-sm">إلغاء</button>
+            </div>
         </div>
     </div>
 
-    <!-- Create Pin Modal -->
-    <div id="create-pin-modal" class="fixed inset-0 bg-black bg-opacity-60 z-[60] hidden flex items-center justify-center p-4">
-        <div class="bg-white rounded-xl w-full max-w-md p-6 shadow-2xl relative">
-            <h2 class="text-xl font-bold mb-4 text-center">New Post</h2>
-            <input type="text" id="new-pin-url" class="w-full bg-gray-100 rounded-lg p-3 mb-2 outline-none border border-gray-200" placeholder="Image URL">
-            <input type="text" id="new-pin-user" class="w-full bg-gray-100 rounded-lg p-3 mb-2 outline-none border border-gray-200" placeholder="Username">
-            <textarea id="new-pin-desc" class="w-full bg-gray-100 rounded-lg p-3 mb-4 outline-none border border-gray-200" placeholder="Description"></textarea>
-            <button onclick="saveNewPin()" class="w-full bg-blue-500 text-white font-bold py-2 rounded-lg hover:bg-blue-600 transition">Post</button>
-            <button onclick="closeCreatePinModal()" class="w-full mt-2 text-sm text-gray-500">Cancel</button>
+    <!-- 2. Create Quick Tip (Story) Modal -->
+    <div id="create-story-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[60] hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl w-full max-w-md p-6 shadow-2xl relative">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-lg font-extrabold text-slate-900">نشر ومضة معرفية سريعة</h2>
+                <button onclick="closeCreateStoryModal()" class="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-500"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            
+            <div class="space-y-3">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">اسم المتدرب / الطالب *</label>
+                    <input type="text" id="new-story-user" class="w-full bg-slate-100 rounded-2xl p-3 text-sm outline-none focus:bg-white focus:ring-2 focus:ring-[#e60023]" placeholder="مثال: أحمد العلمي">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">المعلومة أو التنبيه السريع *</label>
+                    <textarea id="new-story-text" rows="3" class="w-full bg-slate-100 rounded-2xl p-3 text-sm outline-none focus:bg-white focus:ring-2 focus:ring-[#e60023]" placeholder="اكتب نصيحة دراسية، موعد امتحان، أو فكرة سريعة..."></textarea>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">رابط صورة (اختياري)</label>
+                    <input type="text" id="new-story-img" class="w-full bg-slate-100 rounded-2xl p-3 text-sm outline-none focus:bg-white focus:ring-2 focus:ring-[#e60023]" placeholder="https://...">
+                </div>
+            </div>
+
+            <div class="mt-6 flex gap-2">
+                <button onclick="saveNewStory()" class="flex-1 bg-[#e60023] text-white font-bold py-3 rounded-full hover:bg-[#ad081b] transition text-sm">نشر الومضة</button>
+                <button onclick="closeCreateStoryModal()" class="px-5 py-3 bg-slate-100 text-slate-700 font-bold rounded-full hover:bg-slate-200 transition text-sm">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. View Story Modal -->
+    <div id="view-story-modal" class="fixed inset-0 bg-black/80 backdrop-blur-md z-[70] hidden flex items-center justify-center p-4" onclick="closeViewStoryModal()">
+        <div class="bg-slate-900 text-white rounded-3xl w-full max-w-sm p-6 shadow-2xl relative border border-slate-800" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between mb-6">
+                <div class="flex items-center gap-3">
+                    <img id="story-view-avatar" src="" class="w-10 h-10 rounded-full object-cover border-2 border-[#e60023]">
+                    <div>
+                        <h4 id="story-view-user" class="font-bold text-sm">اسم المستخدم</h4>
+                        <span class="text-[10px] text-slate-400">ومضة معرفية</span>
+                    </div>
+                </div>
+                <button onclick="closeViewStoryModal()" class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center hover:bg-white/20">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <img id="story-view-img" src="" class="w-full h-48 object-cover rounded-2xl mb-4 hidden">
+            <p id="story-view-text" class="text-base leading-relaxed font-medium text-center py-6 px-3 bg-white/5 rounded-2xl">
+                نص الومضة هنا
+            </p>
+        </div>
+    </div>
+
+    <!-- 4. Create Post / Pin Modal -->
+    <div id="create-pin-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[60] hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl w-full max-w-lg p-6 shadow-2xl relative max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-lg font-extrabold text-slate-900">إنشاء Pin (درس / عرض / فكرة)</h2>
+                <button onclick="closeCreatePinModal()" class="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-500"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            
+            <div class="space-y-3">
+                <div id="pin-board-select-wrapper">
+                    <label class="block text-xs font-bold text-slate-700 mb-1">اختر اللوحة (المجلد) *</label>
+                    <select id="new-pin-board-select" class="w-full bg-slate-100 rounded-2xl p-3 text-sm outline-none focus:bg-white focus:ring-2 focus:ring-[#e60023]">
+                        <!-- Boards options injected dynamically -->
+                    </select>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">اسمك / صفتك *</label>
+                        <input type="text" id="new-pin-user" class="w-full bg-slate-100 rounded-2xl p-2.5 text-sm outline-none focus:bg-white focus:ring-2 focus:ring-[#e60023]" placeholder="مثال: سارة - متدربة">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">نوع المشاركة *</label>
+                        <select id="new-pin-type" class="w-full bg-slate-100 rounded-2xl p-2.5 text-sm outline-none focus:bg-white focus:ring-2 focus:ring-[#e60023]">
+                            <option value="درس / ملخص">📚 درس / ملخص</option>
+                            <option value="عرض تقديمي">📊 عرض تقديمي (PPT/PDF)</option>
+                            <option value="فكرة مشروع">💡 فكرة مشروع</option>
+                            <option value="سؤال / نقاش">❓ سؤال للنقاش</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">عنوان المشاركة *</label>
+                    <input type="text" id="new-pin-title" class="w-full bg-slate-100 rounded-2xl p-2.5 text-sm outline-none focus:bg-white focus:ring-2 focus:ring-[#e60023]" placeholder="مثال: ملخص شامل لقواعد البيانات SQL">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">الشرح والتفاصيل *</label>
+                    <textarea id="new-pin-desc" rows="3" class="w-full bg-slate-100 rounded-2xl p-2.5 text-sm outline-none focus:bg-white focus:ring-2 focus:ring-[#e60023]" placeholder="اشرح الفكرة أو الدرس لزملائك..."></textarea>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">رابط الملف أو العرض التقديمي (Drive, Canva, GitHub...)</label>
+                    <input type="url" id="new-pin-resource" class="w-full bg-slate-100 rounded-2xl p-2.5 text-sm outline-none focus:bg-white focus:ring-2 focus:ring-[#e60023]" placeholder="https://...">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">رابط صورة الغلاف (اختياري)</label>
+                    <input type="url" id="new-pin-url" class="w-full bg-slate-100 rounded-2xl p-2.5 text-sm outline-none focus:bg-white focus:ring-2 focus:ring-[#e60023]" placeholder="https://images.unsplash.com/...">
+                </div>
+            </div>
+
+            <div class="mt-6 flex gap-2">
+                <button onclick="saveNewPin()" class="flex-1 bg-[#e60023] text-white font-bold py-3 rounded-full hover:bg-[#ad081b] transition text-sm">نشر الـ Pin</button>
+                <button onclick="closeCreatePinModal()" class="px-5 py-3 bg-slate-100 text-slate-700 font-bold rounded-full hover:bg-slate-200 transition text-sm">إلغاء</button>
+            </div>
         </div>
     </div>
 
     <script>
         let currentBoardIndex = null;
+        let currentCategory = 'all';
+        let currentTab = 'explore'; // Default to Pinterest Masonry Feed
 
-        // Initialize Data from LocalStorage or Defaults
-        let boardsData = JSON.parse(localStorage.getItem('hybrid_boards')) || [
-            { title: "Travel Vibes ✈️", time: "2h", pins: [
-                {url: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=800", title: "Maldives", desc: "Clear waters and white sands.", user: "traveler_pro"},
-                {url: "https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?w=800", title: "Mountain High", desc: "Exploring the peaks.", user: "nature_lover"}
-            ]},
-            { title: "Design Portfolio", time: "5h", pins: [
-                {url: "https://images.unsplash.com/photo-1558655146-d09347e92766?w=800", title: "UI Elements", desc: "Clean interfaces for 2024.", user: "designer_x"}
-            ]},
-            { title: "Food Art 🍕", time: "1d", pins: [
-                {url: "https://images.unsplash.com/photo-1513104890138-7c749659a591?w=800", title: "Pizza Night", desc: "Best homemade dough recipe.", user: "chef_mario"}
-            ]}
+        // Default Educational & Student Data with varied aspect-ratio images for authentic Masonry feel
+        const defaultBoards = [
+            { 
+                title: "تطوير الويب والبرمجة 💻", 
+                category: "برمجة وتقنية",
+                desc: "دروس، أكواد جاهزة، ومشاريع تخرج في HTML, CSS, JS و Python",
+                time: "منذ ساعتين", 
+                pins: [
+                    {
+                        id: "p1",
+                        type: "عرض تقديمي",
+                        title: "أساسيات بناء واجهات المستخدم UI/UX الحديثة",
+                        desc: "ملف العرض الذي قدمته اليوم في الحصة التدريبية حول مبادئ التصميم المتجاوب واختيار الألوان. أتمنى أن يفيدكم في مشاريعكم!",
+                        url: "https://images.unsplash.com/photo-1586717791821-3f44a563fa4c?w=600",
+                        resourceUrl: "https://www.canva.com",
+                        user: "يوسف المنصوري",
+                        likes: 14,
+                        liked: false,
+                        saved: false,
+                        comments: [
+                            { user: "سلمى", text: "عرض رائع ومنظم جداً، شكراً لمشاركته!" },
+                            { user: "كريم", text: "هل يمكنك مشاركة رابط الخطوط المستخدمة؟" }
+                        ]
+                    },
+                    {
+                        id: "p2",
+                        type: "درس / ملخص",
+                        title: "ملخص شامل لدوال JavaScript الحديثة (ES6+)",
+                        desc: "شرح مبسط مع أمثلة عملية حول Arrow Functions, Destructuring, و Async/Await للمبتدئين.",
+                        url: "https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=600",
+                        resourceUrl: "https://developer.mozilla.org",
+                        user: "هدى التازي",
+                        likes: 23,
+                        liked: true,
+                        saved: true,
+                        comments: []
+                    },
+                    {
+                        id: "p6",
+                        type: "درس / ملخص",
+                        title: "خريطة طريق تعلم تطوير المواقع الكاملة Full-Stack",
+                        desc: "خطوات مرتبة من الصفر حتى الاحتراف مع أهم المصادر المجانية للتدريب العملي.",
+                        url: "https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=600",
+                        resourceUrl: "https://roadmap.sh",
+                        user: "عمر الفاسي",
+                        likes: 37,
+                        liked: false,
+                        saved: true,
+                        comments: []
+                    }
+                ]
+            },
+            { 
+                title: "أفكار مشاريع التخرج 💡", 
+                category: "أفكار ومشاريع",
+                desc: "بنك الأفكار الابتكارية للمتدربين والطلبة لمناقشتها وتطويرها",
+                time: "منذ 5 ساعات", 
+                pins: [
+                    {
+                        id: "p3",
+                        type: "فكرة مشروع",
+                        title: "منصة ذكية لتبادل الكتب والمراجع بين طلبة المعهد",
+                        desc: "فكرة تطبيق يتيح للطلبة الذين أنهوا سنتهم الدراسية إعارة كتبهم وملخصاتهم للطلبة الجدد مجاناً أو بنظام النقاط.",
+                        url: "https://images.unsplash.com/photo-1524995997946-a1c2e315a42f?w=600",
+                        resourceUrl: "",
+                        user: "أمين بناني",
+                        likes: 31,
+                        liked: false,
+                        saved: false,
+                        comments: [
+                            { user: "نادية", text: "فكرة ممتازة وقابلة للتطبيق كمشروع نهاية التكوين!" }
+                        ]
+                    },
+                    {
+                        id: "p7",
+                        type: "فكرة مشروع",
+                        title: "تطبيق لتنظيم مجموعات المراجعة وتقسيم المهام",
+                        desc: "أداة تساعد الطلبة على إنشاء غرف مذاكرة افتراضية ومشاركة المؤقت الزمني Pomodoro.",
+                        url: "",
+                        resourceUrl: "",
+                        user: "زينب العلوي",
+                        likes: 18,
+                        liked: false,
+                        saved: false,
+                        comments: []
+                    }
+                ]
+            },
+            { 
+                title: "إدارة المشاريع والتسويق 📊", 
+                category: "عروض تقديمية",
+                desc: "ملخصات الإدارة، منهجية Agile، ودراسة الجدوى",
+                time: "منذ يوم", 
+                pins: [
+                    {
+                        id: "p4",
+                        type: "درس / ملخص",
+                        title: "خطوات إعداد خطة عمل (Business Plan) ناجحة",
+                        desc: "نموذج مبسط يوضح كيفية تحليل السوق والمنافسين وتحديد التكاليف لأي مشروع ناشئ.",
+                        url: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=600",
+                        resourceUrl: "https://docs.google.com",
+                        user: "مريم الإدريسي",
+                        likes: 19,
+                        liked: false,
+                        saved: false,
+                        comments: []
+                    }
+                ]
+            },
+            { 
+                title: "التصميم الجرافيكي والمونتاج 🎨", 
+                category: "تصميم وإبداع",
+                desc: "مصادر مجانية، خطوط عربية، وتغذية بصرية",
+                time: "منذ يومين", 
+                pins: [
+                    {
+                        id: "p5",
+                        type: "درس / ملخص",
+                        title: "أفضل 10 مواقع لتحميل الأيقونات والصور عالية الدقة",
+                        desc: "قائمة بالمواقع المجانية التي نعتمد عليها في تصميم العروض التقديمية والبوسترات بدون حقوق ملكية.",
+                        url: "https://images.unsplash.com/photo-1561070791-2526d30994b5?w=600",
+                        resourceUrl: "https://unsplash.com",
+                        user: "طارق زيدان",
+                        likes: 42,
+                        liked: false,
+                        saved: true,
+                        comments: []
+                    }
+                ]
+            }
         ];
 
-        let storiesData = JSON.parse(localStorage.getItem('hybrid_stories')) || [
-            { user: "travel_guru", img: "https://i.pravatar.cc/100?u=1" },
-            { user: "art_daily", img: "https://i.pravatar.cc/100?u=2" },
-            { user: "tech_insider", img: "https://i.pravatar.cc/100?u=3" }
+        const defaultStories = [
+            { user: "أحمد_تقني", text: "تذكير: غداً آخر أجل لتسليم ملفات مشروع الويب عبر المنصة التعليمية.", img: "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=400", avatar: "https://i.pravatar.cc/100?u=11" },
+            { user: "سارة_تصميم", text: "نصيحة: استخدموا قاعدة 60-30-10 لتنسيق الألوان في عروضكم التقديمية.", img: "", avatar: "https://i.pravatar.cc/100?u=22" },
+            { user: "نادي_البرمجة", text: "ورشة مجانية يوم السبت القادم حول أساسيات Git و GitHub في القاعة 4.", img: "https://images.unsplash.com/photo-1531482615713-2afd69097998?w=400", avatar: "https://i.pravatar.cc/100?u=33" }
         ];
+
+        // Load or Initialize Data
+        let boardsData = JSON.parse(localStorage.getItem('student_hub_boards')) || defaultBoards;
+        let storiesData = JSON.parse(localStorage.getItem('student_hub_stories')) || defaultStories;
 
         function saveData() {
-            localStorage.setItem('hybrid_boards', JSON.stringify(boardsData));
-            localStorage.setItem('hybrid_stories', JSON.stringify(storiesData));
+            localStorage.setItem('student_hub_boards', JSON.stringify(boardsData));
+            localStorage.setItem('student_hub_stories', JSON.stringify(storiesData));
         }
 
+        // Toast Helper
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').innerText = msg;
+            toast.classList.remove('opacity-0', 'pointer-events-none');
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'pointer-events-none');
+            }, 3000);
+        }
+
+        // Dropdown Management
         function showDropdown(event, id) {
             event.stopPropagation();
             hideAllDropdowns();
-            document.getElementById(id).classList.add('active');
+            const el = document.getElementById(id);
+            if(el) el.classList.add('active');
         }
 
         function hideAllDropdowns() {
             document.querySelectorAll('.dropdown-menu').forEach(d => d.classList.remove('active'));
         }
 
-        // --- Render Functions ---
+        // Navigation Tabs
+        function switchTab(tab) {
+            currentTab = tab;
+            currentBoardIndex = null;
+            
+            // Update Desktop Sidebar & Top Bar Styles
+            ['explore', 'home', 'saved'].forEach(t => {
+                const sideBtn = document.getElementById(`nav-${t}`);
+                const topBtn = document.getElementById(`top-btn-${t}`);
+                if(sideBtn) {
+                    if(t === tab) {
+                        sideBtn.className = "w-12 h-12 rounded-full bg-slate-900 text-white flex items-center justify-center transition shadow-sm";
+                    } else {
+                        sideBtn.className = "w-12 h-12 rounded-full hover:bg-slate-100 text-slate-700 flex items-center justify-center transition";
+                    }
+                }
+                if(topBtn) {
+                    if(t === tab) {
+                        topBtn.className = "px-4 py-2.5 rounded-full bg-slate-900 text-white text-sm font-bold transition";
+                    } else {
+                        topBtn.className = "px-4 py-2.5 rounded-full hover:bg-slate-100 text-slate-800 text-sm font-bold transition";
+                    }
+                }
+            });
 
+            document.getElementById('board-view').classList.add('hidden');
+            
+            if (tab === 'home') {
+                document.getElementById('home-view').classList.remove('hidden');
+                document.getElementById('feed-view').classList.add('hidden');
+                renderBoards();
+            } else if (tab === 'explore') {
+                document.getElementById('home-view').classList.add('hidden');
+                document.getElementById('feed-view').classList.remove('hidden');
+                renderGlobalFeed(false);
+            } else if (tab === 'saved') {
+                document.getElementById('home-view').classList.add('hidden');
+                document.getElementById('feed-view').classList.remove('hidden');
+                renderGlobalFeed(true);
+            }
+            window.scrollTo(0, 0);
+        }
+
+        // Category Filter
+        function filterCategory(cat) {
+            currentCategory = cat;
+            document.querySelectorAll('.cat-btn').forEach(btn => {
+                if (btn.innerText.includes(cat) || (cat === 'all' && btn.innerText === 'الكل')) {
+                    btn.className = "cat-btn active bg-slate-900 text-white px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap transition";
+                } else {
+                    btn.className = "cat-btn bg-slate-100 hover:bg-slate-200 text-slate-800 px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap transition";
+                }
+            });
+            refreshCurrentView();
+        }
+
+        // Search Handler
+        function handleSearch() {
+            const query = document.getElementById('search-input').value.toLowerCase().trim();
+            if (currentTab === 'home' && currentBoardIndex === null) {
+                renderBoards(query);
+            } else if (currentTab === 'explore' || currentTab === 'saved') {
+                renderGlobalFeed(currentTab === 'saved', query);
+            }
+        }
+
+        // Render Stories (Compact Pinterest Pills)
         function renderStories() {
             const container = document.getElementById('stories-container');
-            // Keep the "Your Story" item
-            const yourStory = container.firstElementChild.outerHTML;
-            container.innerHTML = yourStory;
+            const addBtn = container.firstElementChild.outerHTML;
+            container.innerHTML = addBtn;
 
-            storiesData.forEach(story => {
+            storiesData.forEach((story, idx) => {
                 container.innerHTML += `
-                    <div class="flex flex-col items-center gap-1 min-w-[80px]">
-                        <div class="w-16 h-16 rounded-full story-gradient p-[2px] cursor-pointer">
-                            <div class="bg-white p-[2px] rounded-full w-full h-full">
-                                <img src="${story.img}" class="rounded-full w-full h-full object-cover">
+                    <button onclick="openViewStory(${idx})" class="flex items-center gap-2 bg-slate-100 hover:bg-slate-200/80 pl-3.5 pr-1.5 py-1.5 rounded-full transition shrink-0">
+                        <img src="${story.avatar || 'https://i.pravatar.cc/100?u=' + idx}" onerror="this.src='https://placehold.co/100x100/e60023/ffffff?text=S'" class="w-6 h-6 rounded-full object-cover border border-white">
+                        <span class="text-xs font-bold text-slate-800">${story.user}</span>
+                    </button>
+                `;
+            });
+        }
+
+        function openViewStory(idx) {
+            const story = storiesData[idx];
+            document.getElementById('story-view-user').innerText = story.user;
+            document.getElementById('story-view-avatar').src = story.avatar || `https://i.pravatar.cc/100?u=${idx}`;
+            document.getElementById('story-view-text').innerText = story.text;
+            
+            const imgEl = document.getElementById('story-view-img');
+            if (story.img) {
+                imgEl.src = story.img;
+                imgEl.classList.remove('hidden');
+            } else {
+                imgEl.classList.add('hidden');
+            }
+            document.getElementById('view-story-modal').classList.remove('hidden');
+        }
+
+        function closeViewStoryModal() {
+            document.getElementById('view-story-modal').classList.add('hidden');
+        }
+
+        // Render Pinterest Collage Boards Grid
+        function renderBoards(searchQuery = '') {
+            const grid = document.getElementById('boards-grid');
+            grid.innerHTML = '';
+            
+            let filtered = boardsData.map((b, idx) => ({ ...b, originalIndex: idx }));
+            
+            if (currentCategory !== 'all') {
+                filtered = filtered.filter(b => b.category === currentCategory);
+            }
+            
+            if (searchQuery) {
+                filtered = filtered.filter(b => 
+                    b.title.toLowerCase().includes(searchQuery) || 
+                    (b.desc && b.desc.toLowerCase().includes(searchQuery)) ||
+                    b.pins.some(p => p.title.toLowerCase().includes(searchQuery) || p.desc.toLowerCase().includes(searchQuery))
+                );
+            }
+
+            document.getElementById('boards-count').innerText = `${filtered.length} لوحات`;
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full text-center py-16 bg-slate-50 rounded-3xl">
+                        <i class="fa-solid fa-folder-open text-4xl text-slate-300 mb-3"></i>
+                        <p class="text-slate-600 font-bold text-sm">لا توجد لوحات مطابقة لبحثك حالياً</p>
+                        <button onclick="openCreateBoardModal()" class="mt-3 bg-[#e60023] text-white px-4 py-2 rounded-full text-xs font-bold">+ إنشاء لوحة جديدة</button>
+                    </div>
+                `;
+                return;
+            }
+
+            filtered.forEach((board) => {
+                const index = board.originalIndex;
+                const img1 = board.pins[0]?.url || 'https://placehold.co/400x400/f1f5f9/64748b?text=درس';
+                const img2 = board.pins[1]?.url || 'https://placehold.co/200x200/e2e8f0/64748b?text=عرض';
+                const img3 = board.pins[2]?.url || 'https://placehold.co/200x200/cbd5e1/64748b?text=فكرة';
+
+                grid.innerHTML += `
+                    <div class="cursor-pointer group" onclick="openBoard(${index})">
+                        <!-- Pinterest 3-Image Collage Preview -->
+                        <div class="h-44 rounded-3xl overflow-hidden grid grid-cols-3 gap-0.5 bg-slate-100 mb-2.5 relative group-hover:brightness-95 transition">
+                            <div class="col-span-2 h-full bg-slate-200">
+                                <img src="${img1}" onerror="this.src='https://placehold.co/400x400/f1f5f9/64748b?text=درس'" class="w-full h-full object-cover">
+                            </div>
+                            <div class="col-span-1 h-full grid grid-rows-2 gap-0.5">
+                                <img src="${img2}" onerror="this.src='https://placehold.co/200x200/e2e8f0/64748b?text=عرض'" class="w-full h-full object-cover">
+                                <img src="${img3}" onerror="this.src='https://placehold.co/200x200/cbd5e1/64748b?text=فكرة'" class="w-full h-full object-cover">
                             </div>
                         </div>
-                        <span class="text-xs truncate w-full text-center">${story.user}</span>
+
+                        <div class="px-1 flex justify-between items-start">
+                            <div>
+                                <h3 class="font-extrabold text-base text-slate-900 group-hover:underline line-clamp-1">${board.title}</h3>
+                                <p class="text-xs text-slate-500 font-medium mt-0.5">${board.pins.length} Pins • ${board.category || 'عام'}</p>
+                            </div>
+                            <div class="relative" onclick="event.stopPropagation()">
+                                <button onclick="showDropdown(event, 'drop-board-${index}')" class="w-8 h-8 rounded-full hover:bg-slate-100 text-slate-500 flex items-center justify-center">
+                                    <i class="fa-solid fa-ellipsis text-xs"></i>
+                                </button>
+                                <div id="drop-board-${index}" class="dropdown-menu">
+                                    <button onclick="deleteBoardByIndex(event, ${index})" class="w-full text-right px-4 py-2 hover:bg-red-50 text-red-600 text-xs font-bold flex items-center gap-2">
+                                        <i class="fa-solid fa-trash"></i> حذف اللوحة
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 `;
             });
         }
 
-        function renderBoards() {
-            const grid = document.getElementById('boards-grid');
-            grid.innerHTML = '';
-            boardsData.forEach((board, index) => {
-                const cover = board.pins[0]?.url || 'https://via.placeholder.com/400?text=Empty+Board';
-                grid.innerHTML += `
-                    <div class="cursor-pointer group relative bg-white rounded-xl shadow-sm overflow-hidden border border-gray-200" onclick="openBoard(${index})">
-                        <img src="${cover}" class="w-full aspect-square object-cover">
-                        <div class="p-3">
-                            <div class="flex justify-between items-center">
-                                <h3 class="font-bold text-sm truncate">${board.title}</h3>
+        // Helper to generate Pinterest-style Pin HTML
+        function createPinCardHTML(pin, boardIdx, pinIdx) {
+            const typeColors = {
+                "درس / ملخص": "bg-emerald-50 text-emerald-700",
+                "عرض تقديمي": "bg-purple-50 text-purple-700",
+                "فكرة مشروع": "bg-amber-50 text-amber-700",
+                "سؤال / نقاش": "bg-rose-50 text-rose-700"
+            };
+            const badgeClass = typeColors[pin.type] || "bg-slate-100 text-slate-700";
+
+            // Card with Image vs Text-only Idea Card
+            const mediaContent = pin.url ? `
+                <div class="pin-card-media relative rounded-2xl overflow-hidden bg-slate-100 cursor-zoom-in" onclick="openPinDetail(${boardIdx}, ${pinIdx})">
+                    <img src="${pin.url}" onerror="this.parentElement.style.display='none'" class="w-full h-auto block transition duration-200">
+                    
+                    <!-- Hover Overlay (Pinterest Style) -->
+                    <div class="pin-overlay opacity-0 transition-opacity duration-200 absolute inset-0 bg-black/25 p-3 flex flex-col justify-between">
+                        <div class="flex justify-between items-center">
+                            <span class="text-white text-xs font-bold bg-black/40 backdrop-blur-sm px-2.5 py-1 rounded-full truncate max-w-[120px]">
+                                ${boardsData[boardIdx].title}
+                            </span>
+                            <button onclick="event.stopPropagation(); toggleSave(${boardIdx}, ${pinIdx})" class="${pin.saved ? 'bg-slate-900 text-white' : 'bg-[#e60023] hover:bg-[#ad081b] text-white'} px-4 py-2 rounded-full text-xs font-bold shadow-md transition">
+                                ${pin.saved ? 'محفوظ' : 'حفظ'}
+                            </button>
+                        </div>
+
+                        <div class="flex justify-between items-center">
+                            ${pin.resourceUrl ? `
+                                <a href="${pin.resourceUrl}" target="_blank" onclick="event.stopPropagation()" class="bg-white/90 hover:bg-white text-slate-900 px-3 py-1.5 rounded-full text-[11px] font-bold flex items-center gap-1.5 shadow-sm truncate max-w-[160px]">
+                                    <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                                    <span>فتح المرفق</span>
+                                </a>
+                            ` : '<span></span>'}
+                            <button onclick="event.stopPropagation(); sharePost('${pin.title}')" class="w-8 h-8 rounded-full bg-white/90 hover:bg-white text-slate-900 flex items-center justify-center shadow-sm">
+                                <i class="fa-solid fa-arrow-up-from-bracket text-xs"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            ` : `
+                <!-- Text/Idea Pin Card when no image is provided -->
+                <div onclick="openPinDetail(${boardIdx}, ${pinIdx})" class="rounded-2xl bg-gradient-to-br from-slate-50 to-slate-100 border border-slate-200/80 p-5 cursor-zoom-in hover:shadow-md transition relative group">
+                    <div class="flex justify-between items-center mb-3">
+                        <span class="text-[10px] font-bold px-2.5 py-1 rounded-full ${badgeClass}">${pin.type || 'فكرة'}</span>
+                        <button onclick="event.stopPropagation(); toggleSave(${boardIdx}, ${pinIdx})" class="${pin.saved ? 'bg-slate-900 text-white' : 'bg-[#e60023] text-white'} px-3.5 py-1.5 rounded-full text-[11px] font-bold transition">
+                            ${pin.saved ? 'محفوظ' : 'حفظ'}
+                        </button>
+                    </div>
+                    <h4 class="font-extrabold text-base text-slate-900 mb-2 leading-snug">${pin.title}</h4>
+                    <p class="text-xs text-slate-600 line-clamp-4 leading-relaxed">${pin.desc}</p>
+                    ${pin.resourceUrl ? `
+                        <div class="mt-3 pt-2 border-t border-slate-200/60 text-[11px] font-bold text-[#e60023] flex items-center gap-1">
+                            <i class="fa-solid fa-link"></i> مرفق رابط خارجي
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+
+            return `
+                <div class="masonry-item">
+                    ${mediaContent}
+                    <!-- Pin Caption & Author Footer -->
+                    <div class="pt-2 px-1">
+                        ${pin.url ? `
+                            <div class="flex items-center gap-1.5 mb-1">
+                                <span class="text-[10px] font-bold px-2 py-0.5 rounded-md ${badgeClass}">${pin.type || 'درس'}</span>
+                                ${pin.resourceUrl ? `<i class="fa-solid fa-paperclip text-[10px] text-slate-400" title="يحتوي على ملف مرفق"></i>` : ''}
+                            </div>
+                            <h3 onclick="openPinDetail(${boardIdx}, ${pinIdx})" class="font-bold text-sm text-slate-900 leading-snug line-clamp-2 cursor-pointer hover:underline mb-1.5">
+                                ${pin.title}
+                            </h3>
+                        ` : ''}
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-1.5 cursor-pointer" onclick="openPinDetail(${boardIdx}, ${pinIdx})">
+                                <img src="https://i.pravatar.cc/100?u=${encodeURIComponent(pin.user)}" onerror="this.src='https://placehold.co/100x100/e60023/ffffff?text=U'" class="w-5 h-5 rounded-full object-cover">
+                                <span class="text-xs text-slate-600 font-medium truncate max-w-[110px]">${pin.user}</span>
+                            </div>
+                            <div class="flex items-center gap-2 text-xs text-slate-500">
+                                <button onclick="toggleLike(${boardIdx}, ${pinIdx})" class="hover:text-[#e60023] flex items-center gap-1 ${pin.liked ? 'text-[#e60023] font-bold' : ''}">
+                                    <i class="${pin.liked ? 'fa-solid' : 'fa-regular'} fa-heart"></i>
+                                    <span>${pin.likes || 0}</span>
+                                </button>
                                 <div class="relative">
-                                    <button onclick="showDropdown(event, 'drop-board-${index}')" class="text-gray-400 hover:text-black"><i class="fa-solid fa-ellipsis"></i></button>
-                                    <div id="drop-board-${index}" class="dropdown-menu">
-                                        <button onclick="deleteBoardByIndex(event, ${index})" class="w-full text-left px-4 py-2 hover:bg-gray-100 text-red-600 text-sm font-semibold">Delete</button>
+                                    <button onclick="showDropdown(event, 'pin-opt-${boardIdx}-${pinIdx}')" class="w-6 h-6 rounded-full hover:bg-slate-100 flex items-center justify-center">
+                                        <i class="fa-solid fa-ellipsis text-[11px]"></i>
+                                    </button>
+                                    <div id="pin-opt-${boardIdx}-${pinIdx}" class="dropdown-menu">
+                                        <button onclick="deletePin(${boardIdx}, ${pinIdx})" class="w-full text-right px-4 py-2 hover:bg-red-50 text-red-600 font-bold text-xs flex items-center gap-2">
+                                            <i class="fa-solid fa-trash"></i> حذف
+                                        </button>
                                     </div>
                                 </div>
                             </div>
-                            <p class="text-xs text-gray-500">${board.pins.length} Posts</p>
                         </div>
                     </div>
-                `;
-            });
+                </div>
+            `;
         }
 
+        // Open Pin Detail Modal (Pinterest Zoom View)
+        function openPinDetail(bIdx, pIdx) {
+            const board = boardsData[bIdx];
+            const pin = board.pins[pIdx];
+
+            const mediaBox = document.getElementById('detail-media-box');
+            const imgEl = document.getElementById('detail-img');
+            if (pin.url) {
+                imgEl.src = pin.url;
+                mediaBox.classList.remove('hidden');
+            } else {
+                mediaBox.classList.add('hidden');
+            }
+
+            document.getElementById('detail-type-badge').innerText = pin.type || 'مشاركة دراسية';
+            document.getElementById('detail-title').innerText = pin.title;
+            document.getElementById('detail-desc').innerText = pin.desc;
+            document.getElementById('detail-user').innerText = pin.user;
+            document.getElementById('detail-avatar').src = `https://i.pravatar.cc/100?u=${encodeURIComponent(pin.user)}`;
+            
+            const boardLink = document.getElementById('detail-board-name');
+            boardLink.innerText = `في لوحة: ${board.title}`;
+            boardLink.onclick = () => {
+                closePinDetailModal();
+                openBoard(bIdx);
+            };
+
+            // Resource Link
+            const resWrapper = document.getElementById('detail-resource-wrapper');
+            const resLink = document.getElementById('detail-resource-link');
+            if (pin.resourceUrl) {
+                resLink.href = pin.resourceUrl;
+                resWrapper.classList.remove('hidden');
+            } else {
+                resWrapper.classList.add('hidden');
+            }
+
+            // Save Button State
+            const saveBtn = document.getElementById('detail-save-btn');
+            saveBtn.innerText = pin.saved ? 'محفوظ ✓' : 'حفظ';
+            saveBtn.className = pin.saved 
+                ? 'bg-slate-900 text-white px-5 py-2.5 rounded-full text-sm font-bold transition shadow-sm'
+                : 'bg-[#e60023] hover:bg-[#ad081b] text-white px-5 py-2.5 rounded-full text-sm font-bold transition shadow-sm';
+            saveBtn.onclick = () => {
+                toggleSave(bIdx, pIdx);
+                openPinDetail(bIdx, pIdx);
+            };
+
+            // Like Button State
+            const likeBtn = document.getElementById('detail-like-btn');
+            likeBtn.innerHTML = `<i class="${pin.liked ? 'fa-solid text-[#e60023]' : 'fa-regular'} fa-heart"></i> <span>${pin.likes || 0}</span>`;
+            likeBtn.onclick = () => {
+                toggleLike(bIdx, pIdx);
+                openPinDetail(bIdx, pIdx);
+            };
+
+            // Share Button
+            document.getElementById('detail-share-btn').onclick = () => sharePost(pin.title);
+
+            // Comments List
+            const comments = pin.comments || [];
+            document.getElementById('detail-comments-count').innerText = comments.length;
+            const commentsListEl = document.getElementById('detail-comments-list');
+            commentsListEl.innerHTML = comments.length === 0 
+                ? `<p class="text-xs text-slate-400">لا توجد تعليقات بعد. ابدأ النقاش مع زملائك!</p>`
+                : comments.map(c => `
+                    <div class="bg-slate-50 px-3.5 py-2 rounded-2xl text-xs">
+                        <span class="font-bold text-slate-900 ml-1">${c.user}:</span>
+                        <span class="text-slate-600">${c.text}</span>
+                    </div>
+                `).join('');
+
+            // Comment Submit
+            const commentInput = document.getElementById('detail-comment-input');
+            const submitComment = () => {
+                const txt = commentInput.value.trim();
+                if (!txt) return;
+                if (!boardsData[bIdx].pins[pIdx].comments) boardsData[bIdx].pins[pIdx].comments = [];
+                boardsData[bIdx].pins[pIdx].comments.push({ user: "متدرب", text: txt });
+                commentInput.value = '';
+                saveData();
+                showToast("تم إضافة تعليقك");
+                openPinDetail(bIdx, pIdx);
+                refreshCurrentView();
+            };
+            document.getElementById('detail-comment-submit').onclick = submitComment;
+            commentInput.onkeypress = (e) => { if (e.key === 'Enter') submitComment(); };
+
+            document.getElementById('pin-detail-modal').classList.remove('hidden');
+        }
+
+        function closePinDetailModal() {
+            document.getElementById('pin-detail-modal').classList.add('hidden');
+        }
+
+        // Open Single Board View
         function openBoard(index) {
             currentBoardIndex = index;
             const board = boardsData[index];
             document.getElementById('board-title').innerText = board.title;
+            document.getElementById('board-category-badge').innerText = board.category || 'عام';
+            document.getElementById('board-desc-display').innerText = board.desc || '';
             
             const container = document.getElementById('pins-container');
             container.innerHTML = '';
             
             if (board.pins.length === 0) {
-                container.innerHTML = `<div class="text-center py-20 text-gray-400"><i class="fa-solid fa-camera text-5xl mb-4 block"></i> No posts yet. Add your first Pin!</div>`;
-            }
-
-            board.pins.forEach((pin, pIdx) => {
-                container.innerHTML += `
-                    <div class="insta-card border border-gray-200 shadow-sm bg-white">
-                        <!-- Post Header -->
-                        <div class="flex items-center justify-between p-3">
-                            <div class="flex items-center gap-2">
-                                <div class="w-8 h-8 rounded-full overflow-hidden border border-gray-300">
-                                    <img src="https://i.pravatar.cc/100?u=${pin.user}" class="w-full h-full object-cover">
-                                </div>
-                                <span class="font-bold text-sm">${pin.user}</span>
-                            </div>
-                            <div class="relative">
-                                <button onclick="showDropdown(event, 'pin-opt-${pIdx}')"><i class="fa-solid fa-ellipsis"></i></button>
-                                <div id="pin-opt-${pIdx}" class="dropdown-menu">
-                                    <button onclick="deletePinByIndex(event, ${pIdx})" class="w-full text-left px-4 py-2 hover:bg-gray-100 text-red-600 font-semibold text-sm">Delete Post</button>
-                                </div>
-                            </div>
-                        </div>
-                        <!-- Post Image -->
-                        <img src="${pin.url}" class="w-full h-auto max-h-[600px] object-cover border-y border-gray-100">
-                        <!-- Post Actions -->
-                        <div class="p-3">
-                            <div class="flex justify-between items-center mb-2">
-                                <div class="flex gap-4 text-2xl">
-                                    <i class="fa-regular fa-heart cursor-pointer hover:text-red-500 transition"></i>
-                                    <i class="fa-regular fa-comment cursor-pointer"></i>
-                                    <i class="fa-regular fa-paper-plane cursor-pointer"></i>
-                                </div>
-                                <i class="fa-regular fa-bookmark text-2xl cursor-pointer"></i>
-                            </div>
-                            <p class="text-sm font-bold mb-1">Liked by many people</p>
-                            <p class="text-sm"><span class="font-bold">${pin.user}</span> ${pin.desc}</p>
-                            <p class="text-[10px] text-gray-400 uppercase mt-2">${board.time || 'Just now'} ago</p>
-                        </div>
+                container.className = "block max-w-md mx-auto";
+                container.innerHTML = `
+                    <div class="text-center py-16 bg-slate-50 rounded-3xl">
+                        <i class="fa-solid fa-thumbtack text-4xl text-slate-300 mb-3 block"></i>
+                        <p class="text-slate-700 font-bold text-sm">لا توجد مشاركات في هذه اللوحة بعد</p>
+                        <button onclick="openCreatePinModal()" class="mt-4 bg-[#e60023] text-white px-5 py-2.5 rounded-full text-xs font-bold hover:bg-[#ad081b] transition">
+                            + إضافة أول Pin
+                        </button>
                     </div>
                 `;
-            });
+            } else {
+                container.className = "masonry-grid";
+                board.pins.forEach((pin, pIdx) => {
+                    container.innerHTML += createPinCardHTML(pin, index, pIdx);
+                });
+            }
 
             document.getElementById('home-view').classList.add('hidden');
+            document.getElementById('feed-view').classList.add('hidden');
             document.getElementById('board-view').classList.remove('hidden');
-            window.scrollTo(0,0);
+            window.scrollTo(0, 0);
         }
 
-        // --- Core Logic ---
+        // Render Global Masonry Feed (Explore or Saved)
+        function renderGlobalFeed(onlySaved = false, searchQuery = '') {
+            const container = document.getElementById('global-feed-container');
+            container.innerHTML = '';
+            let count = 0;
+
+            boardsData.forEach((board, bIdx) => {
+                if (!onlySaved && currentCategory !== 'all' && board.category !== currentCategory) return;
+
+                board.pins.forEach((pin, pIdx) => {
+                    if (onlySaved && !pin.saved) return;
+                    if (searchQuery && !pin.title.toLowerCase().includes(searchQuery) && !pin.desc.toLowerCase().includes(searchQuery)) return;
+                    
+                    container.innerHTML += createPinCardHTML(pin, bIdx, pIdx);
+                    count++;
+                });
+            });
+
+            if (count === 0) {
+                container.className = "block max-w-md mx-auto mt-10";
+                container.innerHTML = `
+                    <div class="text-center py-16 bg-slate-50 rounded-3xl">
+                        <i class="fa-regular fa-bookmark text-4xl text-slate-300 mb-3 block"></i>
+                        <p class="text-slate-600 font-bold text-sm">${onlySaved ? 'لم تقم بحفظ أي دروس أو أفكار بعد' : 'لا توجد مشاركات مطابقة'}</p>
+                    </div>
+                `;
+            } else {
+                container.className = "masonry-grid";
+            }
+        }
 
         function closeBoard() {
-            currentBoardIndex = null;
-            document.getElementById('board-view').classList.add('hidden');
-            document.getElementById('home-view').classList.remove('hidden');
-            renderBoards();
+            switchTab(currentTab);
         }
 
-        // Modals Management
+        // --- Interactive Post Actions ---
+
+        function toggleLike(bIdx, pIdx) {
+            const pin = boardsData[bIdx].pins[pIdx];
+            pin.liked = !pin.liked;
+            pin.likes = (pin.likes || 0) + (pin.liked ? 1 : -1);
+            saveData();
+            refreshCurrentView();
+        }
+
+        function toggleSave(bIdx, pIdx) {
+            const pin = boardsData[bIdx].pins[pIdx];
+            pin.saved = !pin.saved;
+            saveData();
+            showToast(pin.saved ? "تم الحفظ في لوحة المحفوظات 📌" : "تمت الإزالة من المحفوظات");
+            refreshCurrentView();
+        }
+
+        function sharePost(title) {
+            const dummy = document.createElement('input');
+            document.body.appendChild(dummy);
+            dummy.value = window.location.href;
+            dummy.select();
+            document.execCommand('copy');
+            document.body.removeChild(dummy);
+            showToast(`تم نسخ رابط "${title}"`);
+        }
+
+        function refreshCurrentView() {
+            if (currentBoardIndex !== null) {
+                openBoard(currentBoardIndex);
+            } else if (currentTab === 'explore' || currentTab === 'saved') {
+                renderGlobalFeed(currentTab === 'saved', document.getElementById('search-input').value.toLowerCase());
+            } else if (currentTab === 'home') {
+                renderBoards(document.getElementById('search-input').value.toLowerCase());
+            }
+        }
+
+        // --- Modals Management ---
         function openCreateBoardModal() { document.getElementById('create-board-modal').classList.remove('hidden'); }
         function closeCreateBoardModal() { document.getElementById('create-board-modal').classList.add('hidden'); }
         
         function openCreateStoryModal() { document.getElementById('create-story-modal').classList.remove('hidden'); }
         function closeCreateStoryModal() { document.getElementById('create-story-modal').classList.add('hidden'); }
 
-        function openCreatePinModal() { document.getElementById('create-pin-modal').classList.remove('hidden'); }
+        function populateBoardSelect(selectedIdx = 0) {
+            const select = document.getElementById('new-pin-board-select');
+            select.innerHTML = boardsData.map((b, i) => `<option value="${i}" ${i === selectedIdx ? 'selected' : ''}>${b.title}</option>`).join('');
+        }
+
+        function openCreatePinModal() {
+            populateBoardSelect(currentBoardIndex !== null ? currentBoardIndex : 0);
+            document.getElementById('create-pin-modal').classList.remove('hidden');
+        }
+
+        function openCreatePinGlobalModal() {
+            if (boardsData.length === 0) {
+                showToast("يرجى إنشاء لوحة أولاً");
+                openCreateBoardModal();
+                return;
+            }
+            populateBoardSelect(currentBoardIndex !== null ? currentBoardIndex : 0);
+            document.getElementById('create-pin-modal').classList.remove('hidden');
+        }
+
         function closeCreatePinModal() { document.getElementById('create-pin-modal').classList.add('hidden'); }
 
-        // Save New Items
+        // Save New Board
         function saveNewBoard() {
-            const name = document.getElementById('new-board-name').value;
-            if(name) {
-                boardsData.unshift({title: name, time: "1m", pins: []});
-                saveData();
-                renderBoards();
-                closeCreateBoardModal();
-                document.getElementById('new-board-name').value = '';
+            const name = document.getElementById('new-board-name').value.trim();
+            const category = document.getElementById('new-board-category').value;
+            const desc = document.getElementById('new-board-desc').value.trim();
+            
+            if (!name) {
+                showToast("يرجى إدخال اسم اللوحة");
+                return;
             }
+
+            boardsData.unshift({
+                title: name,
+                category: category,
+                desc: desc || "لوحة لمشاركة الدروس والأفكار",
+                time: "الآن",
+                pins: []
+            });
+            saveData();
+            closeCreateBoardModal();
+            document.getElementById('new-board-name').value = '';
+            document.getElementById('new-board-desc').value = '';
+            showToast("تم إنشاء اللوحة بنجاح!");
+            switchTab('home');
         }
 
+        // Save New Story (Quick Tip)
         function saveNewStory() {
-            const img = document.getElementById('new-story-img').value;
-            const user = document.getElementById('new-story-user').value;
-            if(img && user) {
-                storiesData.unshift({user: user, img: img});
-                saveData();
-                renderStories();
-                closeCreateStoryModal();
-                document.getElementById('new-story-img').value = '';
-                document.getElementById('new-story-user').value = '';
+            const user = document.getElementById('new-story-user').value.trim();
+            const text = document.getElementById('new-story-text').value.trim();
+            const img = document.getElementById('new-story-img').value.trim();
+            
+            if (!user || !text) {
+                showToast("يرجى إدخال الاسم ونص الومضة");
+                return;
             }
+
+            storiesData.unshift({
+                user: user,
+                text: text,
+                img: img,
+                avatar: `https://i.pravatar.cc/100?u=${encodeURIComponent(user)}`
+            });
+            saveData();
+            renderStories();
+            closeCreateStoryModal();
+            document.getElementById('new-story-user').value = '';
+            document.getElementById('new-story-text').value = '';
+            document.getElementById('new-story-img').value = '';
+            showToast("تم نشر الومضة المعرفية!");
         }
 
+        // Save New Pin
         function saveNewPin() {
-            const url = document.getElementById('new-pin-url').value;
-            const user = document.getElementById('new-pin-user').value;
-            const desc = document.getElementById('new-pin-desc').value;
-            if(url && user && currentBoardIndex !== null) {
-                boardsData[currentBoardIndex].pins.unshift({
-                    url: url,
+            const targetBoardIdx = parseInt(document.getElementById('new-pin-board-select').value, 10);
+            const user = document.getElementById('new-pin-user').value.trim();
+            const type = document.getElementById('new-pin-type').value;
+            const title = document.getElementById('new-pin-title').value.trim();
+            const desc = document.getElementById('new-pin-desc').value.trim();
+            const resourceUrl = document.getElementById('new-pin-resource').value.trim();
+            const url = document.getElementById('new-pin-url').value.trim();
+
+            if (!user || !title || !desc) {
+                showToast("يرجى ملء الحقول الأساسية (الاسم، العنوان، الشرح)");
+                return;
+            }
+
+            if (!isNaN(targetBoardIdx) && boardsData[targetBoardIdx]) {
+                boardsData[targetBoardIdx].pins.unshift({
+                    id: 'p_' + Date.now(),
                     user: user,
+                    type: type,
+                    title: title,
                     desc: desc,
-                    title: "Untitled"
+                    resourceUrl: resourceUrl,
+                    url: url,
+                    likes: 0,
+                    liked: false,
+                    saved: false,
+                    comments: []
                 });
                 saveData();
-                openBoard(currentBoardIndex);
                 closeCreatePinModal();
-                document.getElementById('new-pin-url').value = '';
+                
+                // Clear inputs
                 document.getElementById('new-pin-user').value = '';
+                document.getElementById('new-pin-title').value = '';
                 document.getElementById('new-pin-desc').value = '';
+                document.getElementById('new-pin-resource').value = '';
+                document.getElementById('new-pin-url').value = '';
+                showToast("تم نشر الـ Pin بنجاح!");
+                
+                if (currentBoardIndex !== null) {
+                    openBoard(targetBoardIdx);
+                } else {
+                    refreshCurrentView();
+                }
             }
         }
 
@@ -393,26 +1253,28 @@
             boardsData.splice(index, 1);
             saveData();
             renderBoards();
+            showToast("تم حذف اللوحة");
         }
 
         function deleteCurrentBoard() {
             if (currentBoardIndex !== null) {
                 boardsData.splice(currentBoardIndex, 1);
                 saveData();
-                closeBoard();
+                showToast("تم حذف اللوحة");
+                switchTab('home');
             }
         }
 
-        function deletePinByIndex(event, pIdx) {
-            event.stopPropagation();
-            boardsData[currentBoardIndex].pins.splice(pIdx, 1);
+        function deletePin(bIdx, pIdx) {
+            boardsData[bIdx].pins.splice(pIdx, 1);
             saveData();
-            openBoard(currentBoardIndex);
+            showToast("تم حذف المشاركة");
+            refreshCurrentView();
         }
 
-        // Initial Calls
+        // Initial Render (Start in Pinterest Masonry Feed)
         renderStories();
-        renderBoards();
+        switchTab('explore');
     </script>
 </body>
 </html>
